@@ -13,6 +13,11 @@
 #include <linux/types.h>
 #include <linux/uaccess.h>
 #include <linux/uidgid.h>
+#ifdef CONFIG_KSU_SUSFS
+#include <linux/susfs.h>
+#include <linux/workqueue.h>
+extern struct work_struct susfs_extra_works;
+#endif
 
 #include "policy/app_profile.h"
 #include "policy/allowlist.h"
@@ -71,6 +76,17 @@ int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
 
     // Handle kernel umount
     ksu_handle_umount(old_uid, new_uid);
+
+#ifdef CONFIG_KSU_SUSFS
+    /*
+     * Mark app processes after the zygote UID transition so SUSFS can
+     * filter KSU-created mounts in their inherited mount namespace.
+     */
+    if ((new_uid % 100000) >= SUSFS_UID_FILTER_MIN_UID) {
+        susfs_set_current_proc_umounted();
+        schedule_work(&susfs_extra_works);
+    }
+#endif
 
     return 0;
 }
