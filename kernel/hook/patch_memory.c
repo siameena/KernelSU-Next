@@ -8,16 +8,10 @@
 #include "patch_memory.h"
 #include <linux/version.h>
 
-/*
- * Include the kernel declaration before defining the pre-5.8 compatibility
- * alias below. Otherwise the function-like macro rewrites the declaration
- * in linux/uaccess.h itself.
- */
-#include <linux/uaccess.h>
-
 // copy_to_kernel_nofault() was introduced in 5.8; before that it was
 // named probe_kernel_write()
-#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 8, 0)
+#if LINUX_VERSION_CODE < KERNEL_VERSION(5, 8, 0) && \
+	!defined(KSU_HAS_NATIVE_COPY_TO_KERNEL_NOFAULT)
 #define copy_to_kernel_nofault(dst, src, size)                                 \
 	probe_kernel_write((dst), (src), (size))
 #endif
@@ -34,6 +28,7 @@
 #include "klog.h" // IWYU pragma: keep
 #include "linux/cpumask.h"
 #include "linux/gfp.h" // IWYU pragma: keep
+#include "linux/uaccess.h"
 #include "linux/stop_machine.h"
 #include "asm/cacheflush.h"
 #include "asm-generic/fixmap.h"
@@ -299,6 +294,7 @@ void *scan_call_to(void *start, size_t size, void *target)
 #include "klog.h" // IWYU pragma: keep
 #include <linux/cpumask.h>
 #include <linux/gfp.h> // IWYU pragma: keep
+#include <linux/uaccess.h>
 #include <linux/stop_machine.h>
 #include <asm/cacheflush.h>
 #include <asm-generic/fixmap.h>
