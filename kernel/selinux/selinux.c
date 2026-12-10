@@ -25,6 +25,12 @@ static u32 cached_adbd_sid __read_mostly = 0;
 static u32 cached_init_sid __read_mostly = 0;
 u32 ksu_file_sid __read_mostly = 0;
 
+#ifdef CONFIG_KSU_SUSFS
+#define PRIV_APP_CONTEXT "u:r:priv_app:s0:c512,c768"
+u32 susfs_ksu_sid __read_mostly = 0;
+u32 susfs_priv_app_sid __read_mostly = 0;
+#endif
+
 static int transive_to_domain(const char *domain, struct cred *cred, bool clear_exec_sid)
 {
     struct task_security_struct *tsec;
@@ -208,6 +214,26 @@ void cache_sid(void)
     } else {
         pr_info("Cached ksu_file SID: %u\n", ksu_file_sid);
     }
+
+#ifdef CONFIG_KSU_SUSFS
+    /*
+     * AVC log spoofing must use policy-resolved SIDs, never hard-coded
+     * numeric values. cached_su_sid was resolved above from KERNEL_SU_CONTEXT.
+     */
+    susfs_ksu_sid = cached_su_sid;
+    if (!susfs_ksu_sid)
+        pr_warn("SUSFS: KernelSU SELinux SID is unavailable; AVC spoofing stays inactive\n");
+
+    err = security_secctx_to_secid(PRIV_APP_CONTEXT, strlen(PRIV_APP_CONTEXT),
+                                   &susfs_priv_app_sid);
+    if (err) {
+        pr_warn("SUSFS: failed to resolve %s SID: %d; AVC spoofing stays inactive\n",
+                PRIV_APP_CONTEXT, err);
+        susfs_priv_app_sid = 0;
+    } else {
+        pr_info("SUSFS: cached priv_app SID: %u\n", susfs_priv_app_sid);
+    }
+#endif
 }
 
 /*
