@@ -10,6 +10,7 @@
 
 #include "uapi/supercall.h"
 #include "supercall/internal.h"
+#include "compat/susfs_legacy.h"
 #include "arch.h" // IWYU pragma: keep
 #include "policy/allowlist.h"
 #include "policy/feature.h"
