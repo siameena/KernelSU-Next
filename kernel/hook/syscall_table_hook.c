@@ -229,9 +229,10 @@ static long ksu_sth_reboot(const struct pt_regs *regs)
 	unsigned long arg4 = (unsigned long)PT_REGS_SYSCALL_PARM4(regs);
 
 	if (magic1 == KSU_INSTALL_MAGIC1)
-		ksu_handle_sys_reboot(magic1, magic2, cmd, (void __user **)&arg4);
+		return ksu_handle_sys_reboot(magic1, magic2, cmd,
+					     (void __user **)&arg4);
 
-	/* Preserve the original reboot syscall semantics. */
+	/* Preserve the original reboot syscall semantics for normal callers. */
 	return ksu_sth_call_orig(__NR_reboot, regs);
 }
 #endif
