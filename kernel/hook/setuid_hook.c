@@ -74,9 +74,7 @@ int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
     // Handle kernel umount
     ksu_handle_umount(old_uid, new_uid);
 
-#ifdef CONFIG_KSU_SUSFS
-    ksu_susfs_legacy_setresuid(new_uid);
-#endif
+ksu_susfs_legacy_setresuid(new_uid);
 
 
     return 0;
