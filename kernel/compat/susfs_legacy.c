@@ -13,6 +13,7 @@
 
 extern struct work_struct susfs_extra_works;
 
+#include "policy/allowlist.h"
 #include "supercall/internal.h"
 
 bool ksu_susfs_handle_legacy_reboot(int magic2, unsigned int cmd,
@@ -116,8 +117,16 @@ void ksu_susfs_legacy_post_fs_data(void)
 
 void ksu_susfs_legacy_setresuid(unsigned int new_uid)
 {
-	if ((new_uid % 100000) >= SUSFS_UID_FILTER_MIN_UID) {
+	/*
+	 * Reuse KernelSU's own app policy: root-granted apps and the manager
+	 * must keep the normal mount view. Isolated processes are always hidden,
+	 * matching ksu_handle_umount().
+	 */
+	if (is_isolated_process(new_uid) ||
+	    (is_appuid(new_uid) && ksu_uid_should_umount(new_uid))) {
 		susfs_set_current_proc_umounted();
 		schedule_work(&susfs_extra_works);
+	} else {
+		susfs_clear_current_proc_umounted();
 	}
 }
