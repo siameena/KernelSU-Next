@@ -19,11 +19,4 @@ void ksu_supercall_cleanup_state(void);
 extern uint32_t ksuver_override;
 
 
-#ifdef CONFIG_KSU_SUSFS
-bool ksu_susfs_handle_legacy_reboot(int magic2, unsigned int cmd,
-				    void __user **arg);
-void ksu_susfs_legacy_post_fs_data(void);
-void ksu_susfs_legacy_setresuid(unsigned int new_uid);
-#endif
-
 #endif // __KSU_H_SUPERCALL_INTERNAL
