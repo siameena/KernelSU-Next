@@ -24,4 +24,7 @@ bool ksu_susfs_handle_legacy_reboot(int magic2, unsigned int cmd,
 				    void __user **arg);
 #endif
 
+void ksu_susfs_legacy_post_fs_data(void);
+void ksu_susfs_legacy_setresuid(unsigned int new_uid);
+
 #endif // __KSU_H_SUPERCALL_INTERNAL
