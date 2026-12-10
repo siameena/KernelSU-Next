@@ -125,9 +125,7 @@ static int do_report_event(void __user *arg)
 			} else {
 				pr_info("post-fs-data triggered\n");
 				on_post_fs_data();
-#ifdef CONFIG_KSU_SUSFS
 				ksu_susfs_legacy_post_fs_data();
-#endif
 			}
 		}
 		break;
