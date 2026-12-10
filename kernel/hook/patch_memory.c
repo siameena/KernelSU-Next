@@ -97,6 +97,8 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
         goto fail;
 
     pmd = pmd_offset(pud, addr);
+    if (pmd_none(*pmd))
+        goto fail;
     pr_debug("pmd of 0x%lx p=0x%lx v=0x%lx", addr, (uintptr_t)pmd,
              (uintptr_t)pmd_val(*pmd));
 #if defined(pmd_leaf)
@@ -112,7 +114,7 @@ unsigned long phys_from_virt(unsigned long addr, int *err)
     }
 #endif
 
-    if (pmd_none(*pmd) || pmd_bad(*pmd))
+    if (pmd_bad(*pmd))
         goto fail;
 
     pte = pte_offset_kernel(pmd, addr);
