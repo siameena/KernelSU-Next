@@ -19,6 +19,7 @@
 #include "klog.h" // IWYU pragma: keep
 #include "manager/manager_identity.h"
 #include "compat/kernel_compat.h"
+#include "compat/susfs_legacy.h"
 
 #include "sulog/event.h"
 
