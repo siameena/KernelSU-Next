@@ -11,6 +11,8 @@
 #include <linux/susfs.h>
 #include <linux/workqueue.h>
 
+#include "../selinux/selinux.h"
+
 extern struct work_struct susfs_extra_works;
 
 #include "policy/allowlist.h"
@@ -106,6 +108,8 @@ bool ksu_susfs_handle_legacy_reboot(int magic2, unsigned int cmd,
 
 void ksu_susfs_legacy_post_fs_data(void)
 {
+	/* on_post_fs_data() has loaded/applied the KSU SELinux policy by now. */
+	cache_sid();
 	susfs_start_sdcard_monitor_fn();
 #ifdef CONFIG_KSU_SUSFS_SUS_PATH
 	susfs_parse_sus_path_app_strings();
