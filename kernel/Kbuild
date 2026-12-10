@@ -56,6 +56,12 @@ endif
 endif
 
 ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
+
+# Detect backported nofault writer API from its declaration and implementation,
+# rather than relying only on LINUX_VERSION_CODE on vendor kernels.
+ifneq ($(shell grep -q 'copy_to_kernel_nofault' $(srctree)/include/linux/uaccess.h 2>/dev/null && grep -q 'copy_to_kernel_nofault' $(srctree)/mm/maccess.c 2>/dev/null && echo y),)
+ccflags-y += -DKSU_HAS_NATIVE_COPY_TO_KERNEL_NOFAULT
+endif
 ccflags-y += -I$(objtree)/security/selinux -include $(srctree)/include/uapi/asm-generic/errno.h
 
 ifeq ($(filter /%,$(src)),)
