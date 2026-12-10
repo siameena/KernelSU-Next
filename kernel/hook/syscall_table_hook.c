@@ -23,6 +23,7 @@
 #include "klog.h" // IWYU pragma: keep
 #include "compat/kernel_compat.h"
 #include "hook/syscall_table_hook.h"
+#include "hook/setuid_hook.h"
 #include "hook/patch_memory.h"
 #include "infra/symbol_resolver.h"
 #include "policy/app_profile.h"
@@ -215,6 +216,16 @@ static long ksu_sth_newfstatat(const struct pt_regs *regs)
 }
 #endif
 
+#ifdef __NR_setresuid
+/* Match the tracepoint backend: handle UID transitions before credentials change. */
+static long ksu_sth_setresuid(const struct pt_regs *regs)
+{
+	uid_t ruid = (uid_t)PT_REGS_PARM1(regs);
+
+	ksu_handle_setresuid(current_uid().val, ruid);
+	return ksu_sth_call_orig(__NR_setresuid, regs);
+}
+#endif
 #ifdef __NR_reboot
 /*
  * KernelSU's legacy command transport shares reboot(2) with SUSFS. Hook it
@@ -254,6 +265,9 @@ void __init ksu_syscall_table_hook_init(void)
 #endif
 #ifdef __NR_newfstatat
 		{ __NR_newfstatat, ksu_sth_newfstatat },
+#endif
+#ifdef __NR_setresuid
+		{ __NR_setresuid, ksu_sth_setresuid },
 #endif
 #ifdef __NR_reboot
 		{ __NR_reboot, ksu_sth_reboot },
