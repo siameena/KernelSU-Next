@@ -60,7 +60,7 @@ endif
 endif
 
 ccflags-y += -I$(srctree)/security/selinux -I$(srctree)/security/selinux/include
-ccflags-y += -include $(srctree)/include/linux/kernelsu_legacy_compat.h
+subdir-ccflags-y += -include $(srctree)/include/linux/kernelsu_legacy_compat.h
 
 # Detect backported nofault writer API from its declaration and implementation,
 # rather than relying only on LINUX_VERSION_CODE on vendor kernels.
