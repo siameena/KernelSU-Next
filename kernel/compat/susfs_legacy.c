@@ -47,6 +47,7 @@ bool ksu_susfs_handle_legacy_reboot(int magic2, unsigned int cmd,
 #endif
 #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
 	case CMD_SUSFS_ADD_SUS_KSTAT:
+	case CMD_SUSFS_ADD_SUS_KSTAT_STATICALLY:
 		susfs_add_sus_kstat(arg);
 		break;
 	case CMD_SUSFS_UPDATE_SUS_KSTAT:
