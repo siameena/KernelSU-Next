@@ -132,10 +132,8 @@ int ksu_handle_sys_reboot(int magic1, int magic2, unsigned int cmd,
 		magic2);
 #endif
 
-#ifdef CONFIG_KSU_SUSFS
-	if (ksu_susfs_handle_legacy_reboot(magic2, cmd, arg))
+if (ksu_susfs_handle_legacy_reboot(magic2, cmd, arg))
 		return 0;
-#endif
 
 	// Check if this is a request to install KSU fd
 	if (magic2 == KSU_INSTALL_MAGIC2) {
