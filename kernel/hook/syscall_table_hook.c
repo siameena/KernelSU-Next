@@ -30,10 +30,8 @@
 #include "feature/sucompat.h"
 #include "feature/adb_root.h"
 #include "runtime/ksud.h"
-#ifdef CONFIG_KSU_SUSFS
 #include "uapi/supercall.h"
 #include "supercall/supercall.h"
-#endif
 
 // The pt_regs-based syscall ABI (__arm64_sys_*/__x64_sys_*) exists since 4.17
 #if LINUX_VERSION_CODE < KERNEL_VERSION(4, 17, 0)
@@ -217,8 +215,12 @@ static long ksu_sth_newfstatat(const struct pt_regs *regs)
 }
 #endif
 
-#ifdef CONFIG_KSU_SUSFS
 #ifdef __NR_reboot
+/*
+ * KernelSU's legacy command transport shares reboot(2) with SUSFS. Hook it
+ * whenever the syscall-table backend is selected, not only when SUSFS is
+ * enabled, because KernelSU FD installation also uses this entry point.
+ */
 static long ksu_sth_reboot(const struct pt_regs *regs)
 {
 	int magic1 = (int)PT_REGS_PARM1(regs);
@@ -232,7 +234,6 @@ static long ksu_sth_reboot(const struct pt_regs *regs)
 	/* Preserve the original reboot syscall semantics. */
 	return ksu_sth_call_orig(__NR_reboot, regs);
 }
-#endif
 #endif
 
 void __init ksu_syscall_table_hook_init(void)
@@ -253,10 +254,8 @@ void __init ksu_syscall_table_hook_init(void)
 #ifdef __NR_newfstatat
 		{ __NR_newfstatat, ksu_sth_newfstatat },
 #endif
-#ifdef CONFIG_KSU_SUSFS
 #ifdef __NR_reboot
 		{ __NR_reboot, ksu_sth_reboot },
-#endif
 #endif
 	};
 	int i, patched = 0;
