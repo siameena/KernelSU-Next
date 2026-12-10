@@ -5,6 +5,8 @@
  * Merged arm64 + x86_64 implementations for KernelSU-Next legacy.
  */
 
+/* Load compiler attributes before legacy uaccess nofault declarations. */
+#include <linux/compiler.h>
 #include "patch_memory.h"
 #include <linux/version.h>
 
