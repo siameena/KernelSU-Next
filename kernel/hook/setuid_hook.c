@@ -26,7 +26,6 @@
 #include "hook/hook_manager.h"
 #include "feature/kernel_umount.h"
 #include "compat/kernel_compat.h"
-#include "compat/susfs_legacy.h"
 
 int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
 {
@@ -74,7 +73,6 @@ int ksu_handle_setresuid(uid_t old_uid, uid_t new_uid)
     // Handle kernel umount
     ksu_handle_umount(old_uid, new_uid);
 
-ksu_susfs_legacy_setresuid(new_uid);
 
 
     return 0;
