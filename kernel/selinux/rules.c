@@ -232,11 +232,11 @@ void apply_kernelsu_rules()
 	ksu_destroy_sepolicy(old_pol);
 
 	reset_avc_cache();
-#ifdef CONFIG_KSU_SUSFS
-    cache_sid();
-#endif
 out_unlock:
 	mutex_unlock(&selinux_state.policy_mutex);
+#ifdef CONFIG_KSU_SUSFS
+	cache_sid();
+#endif
 #else
 
 	db = get_policydb();
@@ -641,9 +641,6 @@ int handle_sepolicy(void __user *user_data, u64 data_len)
 	ksu_destroy_sepolicy(old_pol);
 
 	reset_avc_cache();
-#ifdef CONFIG_KSU_SUSFS
-    cache_sid();
-#endif
 	ret = success_cmd_count;
 	goto out_unlock;
 
@@ -651,6 +648,9 @@ out_drop_new_policy:
 	ksu_destroy_sepolicy(pol);
 out_unlock:
 	mutex_unlock(&selinux_state.policy_mutex);
+#ifdef CONFIG_KSU_SUSFS
+	cache_sid();
+#endif
 out_free:
 	kvfree(payload);
 
