@@ -9,6 +9,9 @@
 
 #include <linux/cred.h>
 #include <linux/susfs.h>
+#include <linux/workqueue.h>
+
+extern struct work_struct susfs_extra_works;
 
 #include "supercall/internal.h"
 
@@ -97,4 +100,23 @@ bool ksu_susfs_handle_legacy_reboot(int magic2, unsigned int cmd,
 	}
 
 	return true;
+}
+
+void ksu_susfs_legacy_post_fs_data(void)
+{
+	susfs_start_sdcard_monitor_fn();
+#ifdef CONFIG_KSU_SUSFS_SUS_PATH
+	susfs_parse_sus_path_app_strings();
+#endif
+#ifdef CONFIG_KSU_SUSFS_PRIORITY_UID_FILTER
+	susfs_parse_priority_app_strings();
+#endif
+}
+
+void ksu_susfs_legacy_setresuid(unsigned int new_uid)
+{
+	if ((new_uid % 100000) >= SUSFS_UID_FILTER_MIN_UID) {
+		susfs_set_current_proc_umounted();
+		schedule_work(&susfs_extra_works);
+	}
 }
